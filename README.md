@@ -1,6 +1,6 @@
 # Kitsuneippiki · 狐一匹
 
-Yize Hu’s academic website. This is the **independent Astro edition**, prepared from `foxal/foxal.github.io` at `df57a86`. Its independent repository is [foxal/yizehu-website-astro](https://github.com/foxal/yizehu-website-astro). The existing Jekyll site remains live at the root domain.
+Yize Hu’s academic website. This is the **independent Astro edition**, prepared from `foxal/foxal.github.io` at `df57a86`. Its independent repository is [foxal/yizehu-website-astro](https://github.com/foxal/yizehu-website-astro). The Astro edition is live at [www.yizehu.com](https://www.yizehu.com/). The original Jekyll edition remains available at [foxal.github.io](https://foxal.github.io/).
 
 ## Run on Radxa
 
@@ -23,7 +23,7 @@ npm run preview
 
 Open the URL printed by the preview command. Astro 7 may start preview in the background; use `npx astro preview status` and `npx astro preview stop` when finished. Only `dist/` is deployable. The site needs no application server, database, external fonts, or client framework.
 
-The default build is the **project preview**, with base path `/yizehu-website-astro/`. Both local development and the manual deployment default to that mode. To test the future domain-root build explicitly instead:
+The default local build is the **project preview**, with base path `/yizehu-website-astro/` and live comments disabled. The manual GitHub Actions deployment always uses production mode. To test the domain-root build explicitly:
 
 ```sh
 SITE_MODE=production npm run build
@@ -59,17 +59,16 @@ Original route casing and underscores are retained; production also provides .ht
 
 ### Local-only material
 
-`legacy-source/` is the complete pre-migration folder copy (minus Git history). `drafts/` holds the original draft and four explicitly unpublished template posts. **Neither folder is part of the site or intended future public repository.** They are excluded by `.gitignore`; do not force-add them or upload this whole directory as an unfiltered archive. The original sibling Jekyll checkout is also unchanged.
+`legacy-source/` is the complete pre-migration folder copy (minus Git history). `drafts/` holds the original draft and four explicitly unpublished template posts. **Neither folder is part of the site or intended future public repository.** They are excluded by `.gitignore`; do not force-add them or upload this whole directory as an unfiltered archive. The original sibling Jekyll checkout is retained separately; its remote Pages custom domain was removed for the cutover.
 
-## Deploying updates and later cutover
+## Deploying updates
 
-**Current preview:** [www.yizehu.com/yizehu-website-astro/](https://www.yizehu.com/yizehu-website-astro/). GitHub routes project Pages sites under the user site's custom domain while that original site remains active. The new repository has no custom-domain assignment of its own.
+**Live site:** [www.yizehu.com](https://www.yizehu.com/) (the apex yizehu.com redirects here). The custom domain is assigned to this repository, whose Pages source is **GitHub Actions**. The separate legacy Jekyll site remains at [foxal.github.io](https://foxal.github.io/).
 
-1. Review local changes, check `git status` and commit only the new Astro source. The included GitHub Actions workflow does **not** deploy on push.
-2. To refresh the preview, open **Actions → Deploy reviewed site to GitHub Pages → Run workflow** and select `preview` (default). The workflow builds and checks all internal links under the project base path, excludes the CNAME, and sets `noindex` on preview HTML pages. This is a public test URL, not a private or authenticated site. The preview is not advertised via its robots.txt; preview HTML is crawlable so bots can read noindex.
-3. Preview links work independently of the original home page: use logical paths in Markdown and frontmatter, and the `url()` helper from `src/lib/paths.ts` for root-relative URLs in Astro templates. The Markdown HTML transformer rewrites only real navigation and image attributes (not literal code examples). Astro itself prefixes generated bundled assets. Production mode retains the original domain-root URLs.
-4. **Only at intentional cutover**, explicitly move the custom-domain assignment from the previous GitHub Pages repo to the new one, verify the domain there, preserve/verify DNS and enable HTTPS. The new repo's **Settings → Pages → Source** should be **GitHub Actions**. Run the workflow with `production` selected. This creates root URLs, restores the CNAME and removes preview noindex. `public/CNAME` is retained but does not itself move or claim the domain for an Actions deployment.
-5. Verify the home page, old article URLs, Atom feed, and both downloads over HTTPS. Keep the old repository until after checks; rollback by restoring the old Pages domain assignment and deployment. Do not deploy `production` while the old Jekyll site is still the intended live homepage.
+1. Review local changes, build and check the site, then commit only Astro source. The workflow does **not** deploy on push.
+2. To publish an update, open **Actions → Deploy reviewed site to GitHub Pages → Run workflow** on main. The workflow builds in production mode, checks internal links, and deploys root URLs to the live site. Local preview mode is not published to this domain.
+3. Use logical paths in content and metadata, and the `url()` helper in `src/lib/paths.ts` for root-relative URLs in Astro templates. The Markdown HTML transformer rewrites real navigation and image attributes, not code examples.
+4. After deployment, verify the home page, historical article URLs, Atom feed, and downloads over HTTPS. For rollback, remove the custom domain from this repository and restore it on the original Jekyll Pages repository.
 
 See [Astro’s GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) and [GitHub’s custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). HTML/CSS and static assets use the original software-license credits; the colophon describes the author’s licensing of articles. Do not assume third-party images share that license.
 

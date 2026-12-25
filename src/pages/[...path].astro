@@ -1,9 +1,10 @@
 ---
-import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
-import { rebaseMarkdown } from "../lib/markdown-html";
 import Comments from "../components/Comments.astro";
-import { entries, posts, dateLabel, slug } from "../lib/site";
+import PostTerms from "../components/PostTerms.astro";
+import { entries, posts, dateLabel } from "../lib/site";
+import { article } from "../lib/fidelity";
+import { url } from "../lib/paths";
 export function getStaticPaths() {
   return entries.map((entry) => ({
     params: { path: entry.frontmatter.route.slice(1) },
@@ -12,79 +13,62 @@ export function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const m = entry.frontmatter;
-const body = rebaseMarkdown(await entry.compiledContent());
+const body = await article(entry);
 const isPost = !!m.tags;
-const related = isPost
-  ? posts
-      .filter((p) => p !== entry)
-      .sort(
-        (a, b) =>
-          (b.frontmatter.tags || []).filter((t) => m.tags?.includes(t)).length -
-          (a.frontmatter.tags || []).filter((t) => m.tags?.includes(t)).length,
-      )
-      .slice(0, 3)
-  : [];
+const related = posts
+  .filter((p) => p.frontmatter.route !== m.route)
+  .slice(0, 3);
 ---
 
-<Site
-  title={m.title + (m.edition ? " · " + m.edition.slice(0, 4) : "")}
-  description={m.description}
-  section={isPost ? "Blog article" : "Research"}
->
-  <div class="reading">
-    <nav aria-label="Breadcrumb" class="crumb">
-      <a href={url("/")}>Home</a> /{" "}
-      <a href={url(isPost ? "/blog/" : "/#projects_list")}>
-        {isPost ? "Blog" : "Research"}
-      </a>
-    </nav>
-    <header class="page-head">
-      <p class="eyebrow">
-        {isPost
-          ? "From the notebook"
-          : m.edition
-            ? "Dissertation archive"
-            : "Project notes"}
-      </p>
-      <h1>{m.title}</h1>
-      {isPost && <time datetime={m.date}>{dateLabel(m.date)}</time>}
-      {m.edition && (
-        <p class="muted">
-          Version of {dateLabel(m.edition)} ·{" "}
-          <a href={url("/projects/system_project")}>Current project page</a>
+<Site title={m.title} description={m.description}>
+  {isPost ? (
+    <div class="content">
+      <div class="post">
+        <h1 class="post-title">{m.title}</h1>
+        <span class="post-date">{dateLabel(m.date)}</span>{" "}
+        <PostTerms post={m} />
+        <article>
+          <Fragment set:html={body} />
+        </article>
+        <p style="text-align:right">
+          {m.updated && (
+            <span class="post-date">Last updated: {dateLabel(m.updated)}</span>
+          )}
         </p>
-      )}
-    </header>
-    <article class="prose" data-entry>
-      <Fragment set:html={body} />
-    </article>
-    {m.updated && (
-      <p class="updated">
-        Last updated <time datetime={m.updated}>{dateLabel(m.updated)}</time>
-      </p>
-    )}
-    {isPost && (
-      <>
-        <div class="chips">
-          {m.categories?.map((c) => (
-            <a href={url("/blog/categories#" + slug(c))}>{c}</a>
+      </div>
+      <div class="related">
+        <h2>Related Posts</h2>
+        <ul class="related-posts">
+          {related.map(({ frontmatter: p }) => (
+            <li>
+              <h3>
+                <a href={url(p.route)}>
+                  {p.title} <small>{dateLabel(p.date)}</small>
+                </a>
+              </h3>
+            </li>
           ))}
-          {m.tags?.map((t) => (
-            <a href={url("/blog/tags#" + slug(t))}>#{t}</a>
-          ))}
-        </div>
-        <aside class="more">
-          <h2>More from the notebook</h2>
-          <ul>
-            {related.map(({ frontmatter: p }) => (
-              <li>
-                <a href={url(p.route)}>{p.title}</a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      </>
-    )}
-    {m.comments && <Comments route={m.route} post={isPost} />}
-  </div>
+        </ul>
+      </div>
+      {m.comments && <Comments route={m.route} post={true} />}
+    </div>
+  ) : m.route.endsWith("/automatic-control-in-japan") ? (
+    <Fragment set:html={body} />
+  ) : (
+    <div class="page">
+      <div class="content">
+        <h1 class="page-title">{m.title}</h1>
+        <article>
+          <Fragment set:html={body} />
+        </article>
+        <p style="text-align:right">
+          {m.updated && (
+            <span class="post-date">Last updated: {dateLabel(m.updated)}</span>
+          )}
+        </p>
+        <br />
+        {m.comments && <Comments route={m.route} post={false} />}
+      </div>
+    </div>
+  )}
 </Site>

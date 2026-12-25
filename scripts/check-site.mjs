@@ -69,6 +69,27 @@ assert.equal(
   !isPreview,
   "CNAME must be absent from project preview",
 );
+// The legacy theme must survive the framework-only migration unchanged.
+const originalCss = fs.readFileSync("src/styles/legacy.css", "utf8");
+const emittedCss = read(path.join(root, "public/css/main.css"));
+assert.equal(
+  emittedCss,
+  originalCss.replace(
+    /url\((\/[^)]+)\)/g,
+    (_, asset) => "url(" + withBase(asset) + ")",
+  ),
+  "Published stylesheet differs from the original",
+);
+if (isPreview) {
+  assert.ok(
+    html.every(
+      (f) =>
+        !read(f).includes("disqus.com/embed.js") &&
+        !read(f).includes("disqus.com/count.js"),
+    ),
+    "Preview must not load production comments",
+  );
+}
 const routes = Array.from(
   read(path.join(root, "sitemap.xml")).matchAll(/<loc>([^<]+)<\/loc>/g),
   (m) => m[1],

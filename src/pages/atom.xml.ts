@@ -1,6 +1,6 @@
 import { posts } from "../lib/site";
 import { url as sitePath, isPreview } from "../lib/paths";
-import { rebaseMarkdown } from "../lib/markdown-html";
+import { article } from "../lib/fidelity";
 import { xml } from "../lib/xml";
 import type { APIRoute } from "astro";
 export const GET: APIRoute = async ({ site }) => {
@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
     posts.map(async (p) => {
       const m = p.frontmatter,
         url = origin + sitePath(m.route),
-        content = rebaseMarkdown(await p.compiledContent());
+        content = await article(p);
       return (
         "<entry><title>" +
         xml(m.title) +

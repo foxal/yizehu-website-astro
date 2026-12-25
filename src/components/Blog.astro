@@ -1,110 +1,154 @@
 ---
-import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
-import { posts, terms, slug, dateLabel } from "../lib/site";
+import PostTerms from "./PostTerms.astro";
+import { posts, slug, dateLabel } from "../lib/site";
+import { article } from "../lib/fidelity";
+import { url } from "../lib/paths";
 type View = "Blog" | "Archive" | "Tags" | "Categories";
-interface Props {
-  view: View;
-  page?: number;
-}
-const { view, page = 1 } = Astro.props;
-const kind = view === "Tags" ? "tags" : "categories";
-const groups = terms(kind);
-const views = [
-  ["Blog", "/blog/"],
-  ["Archive", "/blog/archive"],
-  ["Tags", "/blog/tags"],
-  ["Categories", "/blog/categories"],
-];
-const years = [...new Set(posts.map((p) => p.frontmatter.date.slice(0, 4)))];
+const { view, page = 1 } = Astro.props as { view: View; page?: number };
+const tag = view === "Tags",
+  kind = tag ? "tags" : "categories";
+const groups = [...new Set(posts.flatMap((p) => p.frontmatter[kind] || []))]
+  .map((name) => ({
+    name,
+    items: posts.filter((p) => p.frontmatter[kind]?.includes(name)),
+  }))
+  .sort((a, b) =>
+    tag
+      ? b.items.length - a.items.length || b.name.localeCompare(a.name)
+      : a.name.localeCompare(b.name),
+  );
+const months = [...new Set(posts.map((p) => p.frontmatter.date.slice(0, 7)))];
 const last = Math.ceil(posts.length / 5);
+const excerpt = await Promise.all(
+  posts
+    .slice((page - 1) * 5, page * 5)
+    .map(async (p) => ({ p: p.frontmatter, body: await article(p, true) })),
+);
+const monthLabel = (s: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(s + "-01T00:00:00Z"));
 ---
 
-<Site
-  title={view}
-  description={
-    view === "Blog"
-      ? "Field notes and articles by Yize Hu on history, digital humanities, technology, and travels."
-      : view + " of writing in the Kitsuneippiki blog."
-  }
->
-  <div class="reading">
-    <header class="page-head">
-      <p class="eyebrow">Kitsuneippiki / Notebook</p>
-      <h1>{view}</h1>
-    </header>
-    <nav aria-label="Browse blog" class="subnav">
-      {views.map(([name, href]) => (
-        <a href={url(href)} aria-current={name === view ? "page" : undefined}>
-          {name}
-        </a>
-      ))}
-    </nav>
-    {view === "Blog" ? (
-      <>
-        <ol class="blog-list">
-          {posts.slice((page - 1) * 5, page * 5).map(({ frontmatter: p }) => (
-            <li>
-              <time datetime={p.date}>{dateLabel(p.date)}</time>
-              <h2>
-                <a href={url(p.route)}>{p.title}</a>
-              </h2>
-              <p>{p.description}</p>
-            </li>
-          ))}
-        </ol>
-        {last > 1 && (
-          <nav class="subnav" aria-label="Pagination">
-            {page > 1 && (
-              <a href={url(page === 2 ? "/blog/" : "/blog/page" + (page - 1))}>
-                ← Newer
+<Site title={view}>
+  {view === "Blog" ? (
+    <div class="content">
+      <div class="posts">
+        {excerpt.map(({ p, body }) => (
+          <div class="post">
+            <h1 class="post-title">
+              <a href={url(p.route)}>{p.title}</a>
+            </h1>
+            <span class="post-date">{dateLabel(p.date)}</span>{" "}
+            <PostTerms post={p} />
+            <article>
+              <Fragment set:html={body} />
+            </article>
+            <div class="post-more">
+              {p.comments && (
+                <>
+                  <i class="fa fa-comments" aria-hidden="true"></i>
+                  <a href={url(p.route + "#disqus_thread")}>Comment (0)</a>
+                  &nbsp;{" "}
+                </>
+              )}
+              <a href={url(p.route)}>
+                <i class="fa fa-plus-circle" aria-hidden="true"></i>Read more
               </a>
-            )}
-            {page < last && (
-              <a href={url("/blog/page" + (page + 1))}>Older →</a>
-            )}
-          </nav>
-        )}
-      </>
-    ) : view === "Archive" ? (
-      years.map((y) => (
-        <section class="group">
-          <h2 id={y}>{y}</h2>
-          <ul>
-            {posts
-              .filter((p) => p.frontmatter.date.startsWith(y))
-              .map(({ frontmatter: p }) => (
-                <li>
-                  <a href={url(p.route)}>{p.title}</a>{" "}
-                  <small>{dateLabel(p.date)}</small>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))
-    ) : (
-      <>
-        <div class="chips">
-          {groups.map((g) => (
-            <a href={"#" + slug(g.name)}>
-              {g.name} · {g.items.length}
-            </a>
-          ))}
-        </div>
-        {groups.map((g) => (
-          <section class="group">
-            <h2 id={slug(g.name)}>{g.name}</h2>
-            <ul>
-              {g.items.map(({ frontmatter: p }) => (
-                <li>
-                  <a href={url(p.route)}>{p.title}</a>{" "}
-                  <small>{dateLabel(p.date)}</small>
-                </li>
-              ))}
-            </ul>
-          </section>
+            </div>
+          </div>
         ))}
-      </>
-    )}
-  </div>
+      </div>
+      <div class="pagination">
+        {page < last ? (
+          <a
+            class="pagination-item older"
+            href={url("/blog/page" + (page + 1))}
+          >
+            Older
+          </a>
+        ) : (
+          <span class="pagination-item older">Older</span>
+        )}
+        {page > 1 ? (
+          <a
+            class="pagination-item newer"
+            href={url(page === 2 ? "/blog/" : "/blog/page" + (page - 1))}
+          >
+            Newer
+          </a>
+        ) : (
+          <span class="pagination-item newer">Newer</span>
+        )}
+      </div>
+    </div>
+  ) : (
+    <div class="page">
+      <div class="content">
+        <h1 class="page-title">{view}</h1>
+        <div class="tags-expo">
+          {view === "Archive" ? (
+            <div class="tags-expo-section">
+              {months.map((month) => (
+                <>
+                  <h2>{monthLabel(month)}</h2>
+                  <ul>
+                    {posts
+                      .filter((p) => p.frontmatter.date.startsWith(month))
+                      .map(({ frontmatter: p }) => (
+                        <a class="post-title" href={url(p.route)}>
+                          <li>
+                            {p.title}{" "}
+                            <small class="post-date">{dateLabel(p.date)}</small>
+                          </li>
+                        </a>
+                      ))}
+                  </ul>
+                </>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div class="tags-expo-list">
+                {groups.map((g) => (
+                  <>
+                    <a
+                      href={"#" + slug(g.name)}
+                      class={tag ? "post-tag" : "post-category-tag"}
+                    >
+                      {g.name}
+                      {tag && <small> ×{g.items.length}</small>}
+                    </a>{" "}
+                  </>
+                ))}
+              </div>
+              <hr />
+              <div class="tags-expo-section">
+                {groups.map((g) => (
+                  <>
+                    <h2 id={slug(g.name)}>{g.name}</h2>
+                    <ul>
+                      {g.items.map(({ frontmatter: p }) => (
+                        <a class="post-title" href={url(p.route)}>
+                          <li>
+                            {p.title}{" "}
+                            <small class="post-date">{dateLabel(p.date)}</small>
+                          </li>
+                        </a>
+                      ))}
+                    </ul>
+                  </>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <p style="text-align:right"></p>
+        <br />
+      </div>
+    </div>
+  )}
 </Site>

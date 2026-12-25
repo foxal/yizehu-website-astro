@@ -4,13 +4,11 @@ import Site from "../layouts/Site.astro";
 ---
 
 <Site title="404: Page not found" noindex>
-  <div class="reading">
-    <p class="eyebrow">404</p>
-    <h1>Page not found</h1>
-    <p>
-      This address doesn’t point to a page here.{" "}
-      <a href={url("/")}>Head back home</a> or{" "}
-      <a href={url("/blog/archive")}>browse the archive</a>.
+  <div class="page">
+    <h1 class="page-title">404: Page not found</h1>
+    <p class="lead">
+      The URL is misplaced or pointing to something that doesn't exist.{" "}
+      <a href={url("/")}>Head back home</a> to try finding it again.
     </p>
   </div>
 </Site>

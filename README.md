@@ -35,21 +35,27 @@ Always stop a previous preview server before switching modes.
 
 ## Edit the site
 
-| What to edit                                       | Location                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Home page, profile, education, research list       | `src/pages/index.astro`                                                         |
-| Article/project text, dates, titles and permalinks | `src/content/articles/`, `src/content/projects/` (Markdown)                     |
-| Masthead, navigation, footer and page metadata     | `src/layouts/Site.astro`                                                        |
-| Global typography, responsive design and colors    | `src/styles/site.css`                                                           |
-| Article/project presentation                       | `src/pages/[...path].astro`                                                     |
-| Blog index, archive, tags, categories              | `src/components/Blog.astro`                                                     |
-| Colophon and licensing text                        | `src/pages/about.astro`, `LICENSE.md`                                           |
-| Images, icons, original survey PDF/DOCX            | `public/` (old `/public/img/…` links intentionally map to `public/public/img/`) |
-| Atom, sitemap                                      | `src/pages/atom.xml.ts`, `src/pages/sitemap.xml.ts`                             |
+This edition is a faithful framework migration. The original site’s stylesheet, layout, header, right-hand sidebar, three full-screen homepage sections, fonts, article templates, galleries, tags, archive and published text are retained. The colophon’s historic wording is intentionally unchanged. Only the underlying static site generator has changed.
 
-To add a post, copy a published Markdown file into `src/content/articles/`, give it a unique root-relative `route` (do not include the preview base path), new `title`, `description`, ISO `date`, `tags` and `categories` arrays, then edit the body. Tags, archive, pagination (five per page), Atom, and sitemap update at build time. Project pages use the same schema but **omit** tags and categories. Put unpublished material in `drafts/`, never in `src/content/`.
+| What to edit                                           | Location                                                                                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home and profile                                       | `src/content/fidelity/home.html`                                                                                                               |
+| Existing article/project text                          | `src/content/fidelity/*.html` (editable HTML article fragments; names mirror URLs)                                                             |
+| Existing article/project date, route, tags, categories | YAML frontmatter in `src/content/articles/`, `src/content/projects/`                                                                           |
+| Existing blog excerpts                                 | Matching `src/content/fidelity/*__excerpt.html`                                                                                                |
+| Masthead, sidebar, page metadata                       | `src/layouts/Site.astro`                                                                                                                       |
+| Original site's compiled CSS                           | `src/styles/legacy.css` (the endpoint emits this unchanged in production, only adding the preview base to its background-image URL in preview) |
+| Page/post templates                                    | `src/pages/[...path].astro`, `src/components/PostTerms.astro`                                                                                  |
+| Blog index, archive, tags, categories                  | `src/components/Blog.astro`                                                                                                                    |
+| Colophon                                               | `src/content/fidelity/about.html`                                                                                                              |
+| Images, icons, original survey PDF/DOCX                | `public/` (old `/public/img/…` links map to `public/public/img/`)                                                                              |
+| Atom, sitemap                                          | `src/pages/atom.xml.ts`, `src/pages/sitemap.xml.ts`                                                                                            |
 
-The source contains four public blog posts, eight project pages (including earlier editions and coursework), the home page, colophon and four blog indexes. The old sitemap’s case-sensitive and underscore URLs are retained; the production build also provides `.html` aliases and a repair for the stale `system_project_old` link. The existing Disqus shortname and legacy thread identity are preserved in production, but comments load only after a reader asks. Comments are disabled in the project preview to avoid modifying live threads. Only the click-to-load code and the keyboard/outside-click enhancement to the native menu run in the browser. Legacy photos and both downloads are unchanged; the homepage uses a separate optimized WebP of the original campus photograph.
+For exact migration fidelity, original public article fragments are stored as editable HTML rather than rendered again by a different Markdown engine: this preserves the original typography, Kramdown footnotes, headings/anchors, gallery markup, smart punctuation and code highlighting. The original public Markdown prose remains alongside metadata in `src/content/articles/` and `src/content/projects/` as an authoring reference. When revising an existing entry, edit the matching HTML fragment (and matching excerpt if applicable); metadata comes from frontmatter. To switch an entry to Astro's own Markdown render, remove its matching HTML fragment and edit the Markdown body instead. The original site's styling remains in place either way.
+
+To add a post, create a Markdown file in `src/content/articles/` with a unique root-relative `route`, `title`, `description`, ISO `date`, `tags` and `categories` arrays, and the body. No HTML fragment is required for new posts. The original blog indexes, pagination (five per page), related posts, Atom and sitemap regenerate automatically. Optional HTML fragments let you control exact rendering and excerpts. Project pages use the same schema but omit tags and categories. Put unpublished material in `drafts/`, never in `src/content/`.
+
+Original route casing and underscores are retained; production also provides .html aliases and an alias repairing the pre-existing system_project_old broken link. The legacy Disqus integration is preserved in production, but comments and counters are disabled in preview so the test site does not modify live threads. Original photographs, icons and downloads remain byte-identical.
 
 ### Local-only material
 

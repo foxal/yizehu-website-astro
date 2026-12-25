@@ -1,0 +1,53 @@
+<p>Currently, there is no good solution for simultaneous proper display of Chinese characters in Simplified Chinese, Traditional Chinese, Japanese and Korean in web browsers. Google’s Noto CJK (or Adobe’s Source Han 思源字体) covers all CJK languages, but how to display Chinese characters correctly in browsers is another problem yet to solve. In most occasions, this site displays Simplified and Traditional Chinese correctly but not kanji or hanja unless a Japanese or Korean font or a <strong>lang</strong> HTML attribute is specifically set. The latter may not work.
+<!--more--></p>
+
+<p>This Zhihu question is about cross-platform display of Chinese characters: <a href="https://www.zhihu.com/question/19911793">如何保证网页的字体在各平台都尽量显示为最高质量的黑体</a>.</p>
+
+<p>This article also helps: <a href="http://www.growingwiththeweb.com/2014/03/languages-and-chinese-characters-on-the-web.html">Languages and Chinese characters on the web</a>.</p>
+
+<p>The following table is for testing purpose 测试用 (no <strong>lang</strong> attribute or font set).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Language</th>
+      <th>Texts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>简体中文（中国大陆）</td>
+      <td>为有源头活水来。编纂 乘坐　云</td>
+    </tr>
+    <tr>
+      <td>繁體中文（中國大陸）</td>
+      <td>爲有源頭活水來。所 編纂 乘坐 雲</td>
+    </tr>
+    <tr>
+      <td>日本語</td>
+      <td>源頭の活水有るが為よりして来る　所　編纂　乗る 雲 沢山　画面</td>
+    </tr>
+    <tr>
+      <td>한국어</td>
+      <td>문자 文字 李世乭</td>
+    </tr>
+    <tr>
+      <td>English</td>
+      <td>first post.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><span lang="jp">沢山　画面　所 来た　篇　乗る 雲</span> (with <strong>lang</strong> attribute set to “jp”.)</p>
+
+<p><span style="font-family:MS Mincho">沢山　画面　所 来た　篇　乗る 雲</span> (with font set to “MS Mincho”.)</p>
+
+<p>My current font setting is:</p>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">$</span><span class="nt">font-serif</span><span class="o">:</span> <span class="s1">"PT Serif"</span><span class="o">,</span> <span class="nt">Georgia</span><span class="o">,</span> <span class="s1">"Times New Roman"</span><span class="o">,</span> <span class="s1">"Source Han Sans CN"</span><span class="o">,</span> <span class="s1">"Hiragino Sans GB"</span><span class="o">,</span> <span class="s1">"Microsoft YaHei"</span><span class="o">,</span> <span class="s1">"WenQuanYi Zen Hei"</span><span class="o">,</span> <span class="s1">"ＭＳ Ｐゴシック"</span><span class="o">,</span> <span class="nt">serif</span><span class="o">;</span>
+<span class="err">$</span><span class="nt">font-sans</span><span class="o">:</span>  <span class="s1">"PT Sans"</span><span class="o">,</span> <span class="nt">Helvetica</span><span class="o">,</span> <span class="nt">Arial</span><span class="o">,</span> <span class="s1">"Source Han Sans CN"</span><span class="o">,</span> <span class="s1">"Hiragino Sans GB"</span><span class="o">,</span> <span class="s1">"Microsoft YaHei"</span><span class="o">,</span> <span class="s1">"WenQuanYi Zen Hei"</span><span class="o">,</span> <span class="nt">sans-serif</span><span class="o">;</span>
+<span class="err">$</span><span class="nt">font-font-awesome</span><span class="o">:</span> <span class="nt">FontAwesome</span><span class="o">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>The first post on my new site. Font test.</p>
+</blockquote>

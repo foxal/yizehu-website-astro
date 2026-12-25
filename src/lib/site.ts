@@ -21,11 +21,13 @@ export const posts = entries
 export const slug = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "-");
 export const dateLabel = (s: string) =>
   new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
+    day: "2-digit",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(s + "T00:00:00Z"));
+  })
+    .format(new Date(s + "T00:00:00Z"))
+    .replace("Sept", "Sep");
 export function terms(key: "tags" | "categories") {
   const all = [...new Set(posts.flatMap((p) => p.frontmatter[key] || []))];
   return all

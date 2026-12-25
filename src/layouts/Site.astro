@@ -1,140 +1,181 @@
 ---
 import { url, route, isPreview } from "../lib/paths";
-import "../styles/site.css";
 interface Props {
   title?: string;
   description?: string;
   section?: string;
   noindex?: boolean;
 }
-const {
-  title,
-  description = "Yize Hu’s academic website: history of science and technology, Japanese history, and digital humanities.",
-  section,
-  noindex = false,
-} = Astro.props;
-const name = title
-  ? title + " · Kitsuneippiki"
-  : "Kitsuneippiki · Yize Hu 胡藝澤";
+const { title, noindex = false } = Astro.props;
 const path = route(Astro.url.pathname);
+const pageName =
+  title && title !== "Home"
+    ? title + " · Kitsuneippiki"
+    : "Kitsuneippiki · 狐一匹";
 const canonical = new URL(url(path), Astro.site);
-const links = [
-  ["Home", "/"],
-  ["Profile", "/#about_me"],
-  ["Research", "/#projects_list"],
-  ["Blog", "/blog/"],
-  ["Archive", "/blog/archive"],
-  ["Categories", "/blog/categories"],
-  ["Tags", "/blog/tags"],
-  ["About this site", "/about"],
+const menu = [
+  ["home", "/#"],
+  ["me", "/#about_me"],
+  ["projects", "/#projects_list"],
+  ["blog", "/blog"],
+];
+const sidebar = [...menu, ["site info", "/about"]];
+const sub = [
+  ["categories", "/blog/categories"],
+  ["tags", "/blog/tags"],
+  ["archive", "/blog/archive"],
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-us">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name}</title>
-    <meta name="description" content={description} />
-    <meta name="author" content="Yize Hu" />
-    <meta name="theme-color" content="#faf8f3" />
+    <link href="https://gmpg.org/xfn/11" rel="profile" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1"
+    />
+    <title>{pageName}</title>
     {(isPreview || noindex) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={name} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta
-      property="og:type"
-      content={section === "Blog article" ? "article" : "website"}
-    />
-    <meta
-      property="og:image"
-      content={new URL(url("/homewood.webp"), Astro.site)}
-    />
-    <link rel="icon" href={url("/favicon.ico")} />
+    <link rel="stylesheet" href={url("/public/css/main.css")} />
     <link
-      rel="apple-touch-icon"
+      href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=PT+Serif:400,400italic,700%7CPT+Sans:400"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Noto+Sans+SC|Noto+Sans+TC|Noto+Sans+JP|Noto+Sans+KR"
+      rel="stylesheet"
+    />
+    <link
+      rel="apple-touch-icon-precomposed"
+      sizes="144x144"
       href={url("/public/apple-touch-icon-precomposed.png")}
     />
+    <link rel="shortcut icon" href={url("/public/favicon.ico")} />
     <link
       rel="alternate"
-      type="application/atom+xml"
-      title="Kitsuneippiki"
+      type="application/rss+xml"
+      title="RSS"
       href={url("/atom.xml")}
     />
   </head>
-  <body id="top">
-    <a class="skip" href="#main">
-      Skip to content
-    </a>
-    <header class="mast">
-      <div class="frame mast-inner">
-        <a class="brand" href={url("/")}>
-          Kitsuneippiki <span lang="ja">狐一匹</span>
-        </a>
-        <nav class="quick" aria-label="Primary">
-          <a href={url("/#about_me")}>Profile</a>
-          <a href={url("/#projects_list")}>Research</a>
-          <a
-            href={url("/blog/")}
-            aria-current={path === "/blog" ? "page" : undefined}
-          >
-            Blog
-          </a>
-        </nav>
-        <details class="menu">
-          <summary>
-            Menu <i aria-hidden="true">☰</i>
-          </summary>
-          <nav aria-label="All pages">
-            <span class="eyebrow">Contents</span>
-            {links.map(([label, href]) => (
+  <body>
+    <input type="checkbox" class="sidebar-checkbox" id="sidebar-checkbox" />
+    <div class="sidebar" id="sidebar">
+      <div class="sidebarbox">
+        <div class="sidebar-item">
+          <p>Yize's site.</p>
+        </div>
+        <nav class="sidebar-nav">
+          {sidebar.map(([name, href]) => (
+            <span class={name === "blog" ? "foldable" : ""}>
               <a
+                class={"sidebar-nav-item " + (path === href ? "active" : "")}
                 href={url(href)}
-                aria-current={
-                  (href.replace(/\/$/, "") || "/") === path ? "page" : undefined
-                }
               >
-                {label}
+                {name}
               </a>
-            ))}
-            <a href={url("/atom.xml")}>Atom feed ↗</a>
-          </nav>
-        </details>
-      </div>
-    </header>
-    <main id="main">
-      <slot />
-    </main>
-    <footer>
-      <div class="frame foot">
-        <span>
-          Kitsuneippiki <span lang="ja">狐一匹</span> · Yize Hu
-        </span>
-        <nav aria-label="Footer">
-          <a href={url("/about")}>Site notes</a>
-          <a href={url("/atom.xml")}>Feed</a>
-          <a href="#top">Back to top ↑</a>
+              {name === "blog" &&
+                sub.map(([label, target]) => (
+                  <a
+                    class={
+                      "sidebar-nav-item sidebar-nav-item-sub " +
+                      (path === target ? "active" : "")
+                    }
+                    href={url(target)}
+                  >
+                    {label}
+                  </a>
+                ))}
+            </span>
+          ))}
         </nav>
+        <div class="sidebar-item sidebar-item-small">
+          <p>
+            <a href={url("/atom.xml")}>
+              <i class="fa fa-rss-square" aria-hidden="true"></i>
+            </a>
+            |
+            <a href="http://host.jhu.edu/people/graduate-students/">
+              <i class="fa fa-envelope" aria-hidden="true"></i>
+            </a>
+            <a href="https://github.com/foxal">
+              <i class="fa fa-github" aria-hidden="true"></i>
+            </a>
+          </p>
+          <p>
+            &copy; {new Date().getFullYear()} Yize Hu.
+            <br />
+            Otherwise stated, articles are liscensed under{" "}
+            <a href="http://creativecommons.org/licenses/by-nc/4.0/">
+              CC BY-NC 4.0
+            </a>
+            .
+          </p>
+        </div>
       </div>
-    </footer>
-    <script>
-      const menu = document.querySelector<HTMLDetailsElement>(".menu");
-      document.addEventListener("click", (e) => {
-        if (
-          menu?.open &&
-          e.target instanceof Element &&
-          (!menu.contains(e.target) || e.target.closest("a"))
-        )
-          menu.open = false;
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && menu?.open) {
-          menu.open = false;
-          menu.querySelector("summary")?.focus();
-        }
-      });
+    </div>
+    <div class="wrap">
+      <nav class="masthead">
+        <div class="container" id="kitsuneippiki">
+          <h3 class="masthead-title">
+            <a href={url("/")} title="Home">
+              Kitsuneippiki
+            </a>{" "}
+            <small>狐一匹</small>
+          </h3>
+        </div>
+        <div class="container">
+          <div class="masthead-title dropdown">
+            {menu.map(([name, href]) => (
+              <ul class="dropbtn">
+                <a href={url(href)}>{name}</a>
+              </ul>
+            ))}
+          </div>
+        </div>
+      </nav>
+      <div class="container">
+        <slot />
+      </div>
+    </div>
+    <label for="sidebar-checkbox" class="sidebar-toggle"></label>
+    <script is:inline>
+      (function (document) {
+        var toggle = document.querySelector(".sidebar-toggle");
+        var sidebar = document.querySelector("#sidebar");
+        var checkbox = document.querySelector("#sidebar-checkbox");
+        document.addEventListener(
+          "click",
+          function (e) {
+            var target = e.target;
+            if (
+              !checkbox.checked ||
+              sidebar.contains(target) ||
+              target === checkbox ||
+              target === toggle
+            )
+              return;
+            checkbox.checked = false;
+          },
+          false,
+        );
+      })(document);
     </script>
+    {!isPreview && (
+      <script
+        is:inline
+        id="dsq-count-scr"
+        src="//www-yizehu-com.disqus.com/count.js"
+        async
+      ></script>
+    )}
   </body>
 </html>

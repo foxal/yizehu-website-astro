@@ -1,0 +1,24 @@
+---
+import { url } from "../lib/paths";
+import { slug } from "../lib/site";
+const { post } = Astro.props;
+---
+
+{post.categories?.length > 0 && (
+  <>
+    {" "}
+    |{" "}
+    {post.categories.map((c) => (
+      <a href={url("/blog/categories#" + slug(c))} class="post-category-tag">
+        {c}
+      </a>
+    ))}{" "}
+  </>
+)}
+{post.tags?.map((t) => (
+  <>
+    <a href={url("/blog/tags#" + slug(t))} class="post-tag">
+      {t}
+    </a>{" "}
+  </>
+))}

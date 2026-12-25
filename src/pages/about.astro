@@ -1,35 +1,17 @@
 ---
 import Site from "../layouts/Site.astro";
+import { fragment } from "../lib/fidelity";
 ---
 
-<Site
-  title="About this site"
-  description="Site credits, publication details, and licensing for Kitsuneippiki."
->
-  <div class="reading">
-    <header class="page-head">
-      <p class="eyebrow">Colophon</p>
-      <h1>About this site</h1>
-    </header>
-    <article class="prose">
-      <h2>This site</h2>
-      <p>
-        Unless otherwise stated, articles on this site written by me are
-        licensed under{" "}
-        <a href="https://creativecommons.org/licenses/by-nc/4.0/">
-          CC BY-NC 4.0
-        </a>
-        .
-      </p>
-      <p>
-        Kitsuneippiki began as a <a href="https://jekyllrb.com/">Jekyll</a> site
-        on GitHub Pages, using a theme adapted from{" "}
-        <a href="https://github.com/codinfox/codinfox-lanyon">
-          Codinfox-Lanyon
-        </a>
-        . This edition is built with <a href="https://astro.build/">Astro</a>.
-      </p>
-      <p class="updated">Site version: v3.0</p>
-    </article>
+<Site title="About this site">
+  <div class="page">
+    <div class="content">
+      <h1 class="page-title">About this site</h1>
+      <article>
+        <Fragment set:html={fragment("/about")} />
+      </article>
+      <p style="text-align:right"></p>
+      <br />
+    </div>
   </div>
 </Site>

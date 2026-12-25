@@ -1,51 +1,32 @@
 ---
 import { isPreview } from "../lib/paths";
 const { route, post } = Astro.props;
+const legacyUrl = "http://www.yizehu.com" + route;
+const identifier = post ? route : "";
 ---
 
-<section
-  class="comments"
-  id="disqus_thread"
-  data-route={route}
-  data-post={post ? "yes" : "no"}
->
+<div class="comments">
   <h2>Comments</h2>
-  {isPreview ? (
-    <p class="muted">
-      Comments are disabled on this preview. You can still comment on the
-      published website.
-    </p>
-  ) : (
-    <>
-      <p class="muted">
-        Comments are hosted by Disqus. Nothing is loaded until you choose to
-        view them.
-      </p>
-      <button type="button">Load comments</button>
-      <noscript>Enable JavaScript to load comments.</noscript>
-    </>
+  <div id="disqus_thread"></div>
+  {!isPreview && <script is:inline define:vars={{ legacyUrl, identifier }}>
+    var disqus_config = function () {
+      this.page.url = legacyUrl;
+      this.page.identifier = identifier;
+    };
+    (function () {
+      var d = document,
+        s = d.createElement("script");
+      s.src = "//www-yizehu-com.disqus.com/embed.js";
+      s.setAttribute("data-timestamp", +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>}
+  {!isPreview && (
+    <noscript>
+      Please enable JavaScript to view the{" "}
+      <a href="https://disqus.com/?ref_noscript" rel="nofollow">
+        comments powered by Disqus.
+      </a>
+    </noscript>
   )}
-</section>
-<script>
-  const box = document.querySelector<HTMLElement>("#disqus_thread");
-  box?.querySelector("button")?.addEventListener(
-    "click",
-    () => {
-      const route = box.dataset.route!;
-      (window as Window & { disqus_config?: Function }).disqus_config =
-        function (this: { page: { url: string; identifier?: string } }) {
-          this.page.url = "http://www.yizehu.com" + route;
-          if (box.dataset.post === "yes") this.page.identifier = route;
-        };
-      const script = document.createElement("script");
-      script.src = "https://www-yizehu-com.disqus.com/embed.js";
-      script.dataset.timestamp = String(Date.now());
-      script.onerror = () => {
-        box.innerText = "Comments could not be loaded. Please try again later.";
-      };
-      document.head.appendChild(script);
-      box.querySelector("button")!.setAttribute("disabled", "");
-    },
-    { once: true },
-  );
-</script>
+</div>

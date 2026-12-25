@@ -23,7 +23,7 @@ npm run preview
 
 Open the URL printed by the preview command. Astro 7 may start preview in the background; use `npx astro preview status` and `npx astro preview stop` when finished. Only `dist/` is deployable. The site needs no application server, database, external fonts, or client framework.
 
-The default local build is the **project preview**, with base path `/yizehu-website-astro/` and live comments disabled. The manual GitHub Actions deployment always uses production mode. To test the domain-root build explicitly:
+The default local build is the **project preview**, with base path `/yizehu-website-astro/` and live comments disabled. The GitHub Actions deployment always uses production mode. To test the domain-root build explicitly:
 
 ```sh
 SITE_MODE=production npm run build
@@ -35,7 +35,7 @@ Always stop a previous preview server before switching modes.
 
 ## Edit the site
 
-This edition is a faithful framework migration. The original site’s stylesheet, layout, header, right-hand sidebar, three full-screen homepage sections, fonts, article templates, galleries, tags, archive and published text are retained. The colophon’s historic wording is intentionally unchanged. Only the underlying static site generator has changed.
+This edition is a faithful framework migration. The original site’s stylesheet, layout, header, right-hand sidebar, three full-screen homepage sections, fonts, article templates, galleries, tags, archive and published text are retained. The colophon preserves its historic wording and documents the December 25, 2026 Astro migration. Only the underlying static site generator has changed.
 
 | What to edit                                           | Location                                                                                                                                       |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,8 +65,8 @@ Original route casing and underscores are retained; production also provides .ht
 
 **Live site:** [www.yizehu.com](https://www.yizehu.com/) (the apex yizehu.com redirects here). The custom domain is assigned to this repository, whose Pages source is **GitHub Actions**. The separate legacy Jekyll site remains at [foxal.github.io](https://foxal.github.io/).
 
-1. Review local changes, build and check the site, then commit only Astro source. The workflow does **not** deploy on push.
-2. To publish an update, open **Actions → Deploy reviewed site to GitHub Pages → Run workflow** on main. The workflow builds in production mode, checks internal links, and deploys root URLs to the live site. Local preview mode is not published to this domain.
+1. Review local changes, build and check the site, then commit only Astro source and push to `main`. A push to `main` triggers the production deployment automatically.
+2. To republish manually, open **Actions → Deploy site to GitHub Pages → Run workflow** on main. The workflow builds in production mode, checks internal links, and deploys root URLs to the live site. Local preview mode is not published to this domain.
 3. Use logical paths in content and metadata, and the `url()` helper in `src/lib/paths.ts` for root-relative URLs in Astro templates. The Markdown HTML transformer rewrites real navigation and image attributes, not code examples.
 4. After deployment, verify the home page, historical article URLs, Atom feed, and downloads over HTTPS. For rollback, remove the custom domain from this repository and restore it on the original Jekyll Pages repository.
 

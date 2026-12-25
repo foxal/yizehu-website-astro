@@ -1,18 +1,9 @@
 name: Deploy reviewed site to GitHub Pages
-# Manual by design: a new repo must not take over the live site on first push.
+# Manual production deployment. Local preview builds are never published over the live domain.
 on:
   workflow_dispatch:
-    inputs:
-      target:
-        description: "Preview keeps the existing website. Production requires an intentional domain cutover."
-        type: choice
-        options:
-          - preview
-          - production
-        default: preview
-        required: true
 env:
-  SITE_MODE: ${{ inputs.target }}
+  SITE_MODE: production
 permissions:
   contents: read
   pages: write

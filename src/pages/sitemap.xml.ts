@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { entries, posts } from "../lib/site";
+import { url } from "../lib/paths";
 import { xml } from "../lib/xml";
 export const GET: APIRoute = ({ site }) => {
   const origin = site!.origin;
@@ -20,7 +21,7 @@ export const GET: APIRoute = ({ site }) => {
   return new Response(
     '<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       routes
-        .map((r) => "<url><loc>" + xml(origin + r) + "</loc></url>")
+        .map((r) => "<url><loc>" + xml(origin + url(r)) + "</loc></url>")
         .join("") +
       "</urlset>",
     { headers: { "Content-Type": "application/xml; charset=utf-8" } },

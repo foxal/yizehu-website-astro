@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
 const career = [
   [
@@ -45,7 +46,7 @@ const career = [
       </div>
       <figure class="scene">
         <img
-          src="/homewood.webp"
+          src={url("/homewood.webp")}
           fetchpriority="high"
           width="1500"
           height="675"
@@ -135,7 +136,7 @@ const career = [
           <li>
             <span>2019–2024</span>
             <div>
-              <a href="/projects/system_project">
+              <a href={url("/projects/system_project")}>
                 Resilience of Systems: Technocracy and Information Society in
                 Japan, 1960s–1980s
               </a>
@@ -163,7 +164,7 @@ const career = [
           <li>
             <span>2013–2014</span>
             <div>
-              <a href="/projects/linggu_temple">
+              <a href={url("/projects/linggu_temple")}>
                 The life of a historical memory: Linggu Temple in Nanjing
               </a>
             </div>
@@ -180,7 +181,7 @@ const career = [
           </li>
           <li>
             <span>Index</span>
-            <a href="/projects/coursework/coursework_list">Coursework</a>
+            <a href={url("/projects/coursework/coursework_list")}>Coursework</a>
           </li>
         </ol>
         <p class="updated">

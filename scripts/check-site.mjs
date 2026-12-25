@@ -17,22 +17,39 @@ const read = (f) => {
   if (!cache.has(f)) cache.set(f, fs.readFileSync(f, "utf8"));
   return cache.get(f);
 };
-const base = "https://www.yizehu.com";
+import { base, origin, isPreview, withBase } from "../config/deployment.mjs";
 function resolve(url) {
-  const p = path.join(root, decodeURIComponent(url.pathname));
+  if (base && url.pathname !== base && !url.pathname.startsWith(base + "/"))
+    return;
+  const p = path.join(
+    root,
+    decodeURIComponent(url.pathname.slice(base.length)),
+  );
   return [p, path.join(p, "index.html"), p + ".html"].find((f) =>
     fs.statSync(f, { throwIfNoEntry: false })?.isFile(),
   );
 }
 for (const f of html) {
+  if (isPreview) assert.match(read(f), /name="robots" content="noindex"/, f);
+  const canonical = read(f).match(/rel="canonical" href="([^"]+)"/);
+  assert.ok(
+    canonical && resolve(new URL(canonical[1])),
+    "Invalid canonical in " + f,
+  );
+  const ogImage = read(f).match(/property="og:image" content="([^"]+)"/);
+  if (ogImage)
+    assert.ok(resolve(new URL(ogImage[1])), "Invalid open graph image in " + f);
   let page = (
     read(f).match(/<(?:a|img|source|link|script|form)\b[^>]*>/gi) || []
   ).join("\n");
   for (const m of page.matchAll(/\b(?:href|src|action)="([^"]*)"/g)) {
     const val = m[1].replaceAll("&amp;", "&");
     if (!val || val.startsWith("data:") || val.startsWith("mailto:")) continue;
-    const url = new URL(val, new URL("/" + path.relative(root, f), base));
-    if (url.origin !== base) continue;
+    const url = new URL(
+      val,
+      new URL(withBase("/" + path.relative(root, f)), origin),
+    );
+    if (url.origin !== origin) continue;
     const to = resolve(url);
     assert.ok(to, `Broken local target ${val} in ${path.relative(root, f)}`);
     if (url.hash && to.endsWith(".html")) {
@@ -47,6 +64,11 @@ for (const f of html) {
     n++;
   }
 }
+assert.equal(
+  fs.existsSync(path.join(root, "CNAME")),
+  !isPreview,
+  "CNAME must be absent from project preview",
+);
 const routes = Array.from(
   read(path.join(root, "sitemap.xml")).matchAll(/<loc>([^<]+)<\/loc>/g),
   (m) => m[1],
@@ -55,7 +77,6 @@ for (const r of routes) assert.ok(resolve(new URL(r)), r);
 for (const a of [
   "atom.xml",
   "404.html",
-  "CNAME",
   "documents/SciRev_survey.docx",
   "documents/SciRev_survey.pdf",
   "projects/system_project/automatic-control-in-japan.html",
@@ -76,6 +97,10 @@ for (const p of [
     p + " unexpectedly public",
   );
 assert.match(read(path.join(root, "atom.xml")), /<feed\b/);
+assert.match(
+  read(path.join(root, "atom.xml")),
+  new RegExp(origin + base + "/atom.xml"),
+);
 assert.match(read(path.join(root, "index.html")), /id="about_me"/);
 console.log(
   `OK: ${routes.length} sitemap locations, ${html.length} HTML files (including compatibility aliases), ${n} local links/assets/anchors checked.`,

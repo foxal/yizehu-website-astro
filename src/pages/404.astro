@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
 ---
 
@@ -7,8 +8,9 @@ import Site from "../layouts/Site.astro";
     <p class="eyebrow">404</p>
     <h1>Page not found</h1>
     <p>
-      This address doesn’t point to a page here. <a href="/">Head back home</a>{" "}
-      or <a href="/blog/archive">browse the archive</a>.
+      This address doesn’t point to a page here.{" "}
+      <a href={url("/")}>Head back home</a> or{" "}
+      <a href={url("/blog/archive")}>browse the archive</a>.
     </p>
   </div>
 </Site>

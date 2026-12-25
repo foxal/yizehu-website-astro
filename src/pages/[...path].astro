@@ -1,5 +1,7 @@
 ---
+import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
+import { rebaseMarkdown } from "../lib/markdown-html";
 import Comments from "../components/Comments.astro";
 import { entries, posts, dateLabel, slug } from "../lib/site";
 export function getStaticPaths() {
@@ -10,7 +12,7 @@ export function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const m = entry.frontmatter;
-const { Content } = entry;
+const body = rebaseMarkdown(await entry.compiledContent());
 const isPost = !!m.tags;
 const related = isPost
   ? posts
@@ -31,8 +33,8 @@ const related = isPost
 >
   <div class="reading">
     <nav aria-label="Breadcrumb" class="crumb">
-      <a href="/">Home</a> /{" "}
-      <a href={isPost ? "/blog/" : "/#projects_list"}>
+      <a href={url("/")}>Home</a> /{" "}
+      <a href={url(isPost ? "/blog/" : "/#projects_list")}>
         {isPost ? "Blog" : "Research"}
       </a>
     </nav>
@@ -49,12 +51,12 @@ const related = isPost
       {m.edition && (
         <p class="muted">
           Version of {dateLabel(m.edition)} ·{" "}
-          <a href="/projects/system_project">Current project page</a>
+          <a href={url("/projects/system_project")}>Current project page</a>
         </p>
       )}
     </header>
     <article class="prose" data-entry>
-      <Content />
+      <Fragment set:html={body} />
     </article>
     {m.updated && (
       <p class="updated">
@@ -65,10 +67,10 @@ const related = isPost
       <>
         <div class="chips">
           {m.categories?.map((c) => (
-            <a href={"/blog/categories#" + slug(c)}>{c}</a>
+            <a href={url("/blog/categories#" + slug(c))}>{c}</a>
           ))}
           {m.tags?.map((t) => (
-            <a href={"/blog/tags#" + slug(t)}>#{t}</a>
+            <a href={url("/blog/tags#" + slug(t))}>#{t}</a>
           ))}
         </div>
         <aside class="more">
@@ -76,7 +78,7 @@ const related = isPost
           <ul>
             {related.map(({ frontmatter: p }) => (
               <li>
-                <a href={p.route}>{p.title}</a>
+                <a href={url(p.route)}>{p.title}</a>
               </li>
             ))}
           </ul>

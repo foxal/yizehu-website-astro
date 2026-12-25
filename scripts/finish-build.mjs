@@ -1,6 +1,7 @@
 // GitHub Pages used to serve both /name and /name.html. Astro supplies
 // directory indexes; the small static aliases also keep old bookmarks usable.
-import { readdir, copyFile, writeFile, mkdir } from "node:fs/promises";
+import { readdir, copyFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { isPreview, withBase, origin } from "../config/deployment.mjs";
 import path from "node:path";
 const dist = path.resolve("dist");
 async function walk(dir) {
@@ -11,8 +12,8 @@ async function walk(dir) {
   }
 }
 await walk(dist);
-const alias =
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/projects/system_project_2020-09-19"><link rel="canonical" href="https://www.yizehu.com/projects/system_project_2020-09-19"><title>Project moved</title><a href="/projects/system_project_2020-09-19">View the September 2020 dissertation project.</a></html>';
+const target = withBase("/projects/system_project_2020-09-19");
+const alias = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${origin}${target}"><title>Project moved</title><a href="${target}">View the September 2020 dissertation project.</a></html>`;
 await mkdir(path.join(dist, "projects/system_project_old"), {
   recursive: true,
 });
@@ -22,3 +23,9 @@ await writeFile(
 );
 await writeFile(path.join(dist, "projects/system_project_old.html"), alias);
 await writeFile(path.join(dist, ".nojekyll"), "");
+
+if (isPreview) {
+  await rm(path.join(dist, "CNAME"), { force: true });
+  // Meta noindex must be crawlable; do not advertise a duplicate sitemap.
+  await writeFile(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\n");
+}

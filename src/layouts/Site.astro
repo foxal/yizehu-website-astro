@@ -1,4 +1,5 @@
 ---
+import { url, route, isPreview } from "../lib/paths";
 import "../styles/site.css";
 interface Props {
   title?: string;
@@ -15,8 +16,8 @@ const {
 const name = title
   ? title + " · Kitsuneippiki"
   : "Kitsuneippiki · Yize Hu 胡藝澤";
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const canonical = new URL(path, Astro.site);
+const path = route(Astro.url.pathname);
+const canonical = new URL(url(path), Astro.site);
 const links = [
   ["Home", "/"],
   ["Profile", "/#about_me"],
@@ -38,7 +39,7 @@ const links = [
     <meta name="description" content={description} />
     <meta name="author" content="Yize Hu" />
     <meta name="theme-color" content="#faf8f3" />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(isPreview || noindex) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={name} />
     <meta property="og:description" content={description} />
@@ -47,17 +48,20 @@ const links = [
       property="og:type"
       content={section === "Blog article" ? "article" : "website"}
     />
-    <meta property="og:image" content={new URL("/homewood.webp", Astro.site)} />
-    <link rel="icon" href="/favicon.ico" />
+    <meta
+      property="og:image"
+      content={new URL(url("/homewood.webp"), Astro.site)}
+    />
+    <link rel="icon" href={url("/favicon.ico")} />
     <link
       rel="apple-touch-icon"
-      href="/public/apple-touch-icon-precomposed.png"
+      href={url("/public/apple-touch-icon-precomposed.png")}
     />
     <link
       rel="alternate"
       type="application/atom+xml"
       title="Kitsuneippiki"
-      href="/atom.xml"
+      href={url("/atom.xml")}
     />
   </head>
   <body id="top">
@@ -66,13 +70,16 @@ const links = [
     </a>
     <header class="mast">
       <div class="frame mast-inner">
-        <a class="brand" href="/">
+        <a class="brand" href={url("/")}>
           Kitsuneippiki <span lang="ja">狐一匹</span>
         </a>
         <nav class="quick" aria-label="Primary">
-          <a href="/#about_me">Profile</a>
-          <a href="/#projects_list">Research</a>
-          <a href="/blog/" aria-current={path === "/blog" ? "page" : undefined}>
+          <a href={url("/#about_me")}>Profile</a>
+          <a href={url("/#projects_list")}>Research</a>
+          <a
+            href={url("/blog/")}
+            aria-current={path === "/blog" ? "page" : undefined}
+          >
             Blog
           </a>
         </nav>
@@ -84,7 +91,7 @@ const links = [
             <span class="eyebrow">Contents</span>
             {links.map(([label, href]) => (
               <a
-                href={href}
+                href={url(href)}
                 aria-current={
                   (href.replace(/\/$/, "") || "/") === path ? "page" : undefined
                 }
@@ -92,7 +99,7 @@ const links = [
                 {label}
               </a>
             ))}
-            <a href="/atom.xml">Atom feed ↗</a>
+            <a href={url("/atom.xml")}>Atom feed ↗</a>
           </nav>
         </details>
       </div>
@@ -106,8 +113,8 @@ const links = [
           Kitsuneippiki <span lang="ja">狐一匹</span> · Yize Hu
         </span>
         <nav aria-label="Footer">
-          <a href="/about">Site notes</a>
-          <a href="/atom.xml">Feed</a>
+          <a href={url("/about")}>Site notes</a>
+          <a href={url("/atom.xml")}>Feed</a>
           <a href="#top">Back to top ↑</a>
         </nav>
       </div>

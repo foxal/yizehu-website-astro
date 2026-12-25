@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/paths";
 import Site from "../layouts/Site.astro";
 import { posts, terms, slug, dateLabel } from "../lib/site";
 type View = "Blog" | "Archive" | "Tags" | "Categories";
@@ -33,8 +34,8 @@ const last = Math.ceil(posts.length / 5);
       <h1>{view}</h1>
     </header>
     <nav aria-label="Browse blog" class="subnav">
-      {views.map(([name, url]) => (
-        <a href={url} aria-current={name === view ? "page" : undefined}>
+      {views.map(([name, href]) => (
+        <a href={url(href)} aria-current={name === view ? "page" : undefined}>
           {name}
         </a>
       ))}
@@ -46,7 +47,7 @@ const last = Math.ceil(posts.length / 5);
             <li>
               <time datetime={p.date}>{dateLabel(p.date)}</time>
               <h2>
-                <a href={p.route}>{p.title}</a>
+                <a href={url(p.route)}>{p.title}</a>
               </h2>
               <p>{p.description}</p>
             </li>
@@ -55,11 +56,13 @@ const last = Math.ceil(posts.length / 5);
         {last > 1 && (
           <nav class="subnav" aria-label="Pagination">
             {page > 1 && (
-              <a href={page === 2 ? "/blog/" : "/blog/page" + (page - 1)}>
+              <a href={url(page === 2 ? "/blog/" : "/blog/page" + (page - 1))}>
                 ← Newer
               </a>
             )}
-            {page < last && <a href={"/blog/page" + (page + 1)}>Older →</a>}
+            {page < last && (
+              <a href={url("/blog/page" + (page + 1))}>Older →</a>
+            )}
           </nav>
         )}
       </>
@@ -72,7 +75,7 @@ const last = Math.ceil(posts.length / 5);
               .filter((p) => p.frontmatter.date.startsWith(y))
               .map(({ frontmatter: p }) => (
                 <li>
-                  <a href={p.route}>{p.title}</a>{" "}
+                  <a href={url(p.route)}>{p.title}</a>{" "}
                   <small>{dateLabel(p.date)}</small>
                 </li>
               ))}
@@ -94,7 +97,7 @@ const last = Math.ceil(posts.length / 5);
             <ul>
               {g.items.map(({ frontmatter: p }) => (
                 <li>
-                  <a href={p.route}>{p.title}</a>{" "}
+                  <a href={url(p.route)}>{p.title}</a>{" "}
                   <small>{dateLabel(p.date)}</small>
                 </li>
               ))}

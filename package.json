@@ -13,6 +13,7 @@
     "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
-    "astro": "7.5.3"
+    "astro": "7.5.3",
+    "parse5": "8.1.1"
   }
 }

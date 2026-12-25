@@ -1,4 +1,5 @@
 ---
+import { isPreview } from "../lib/paths";
 const { route, post } = Astro.props;
 ---
 
@@ -9,12 +10,21 @@ const { route, post } = Astro.props;
   data-post={post ? "yes" : "no"}
 >
   <h2>Comments</h2>
-  <p class="muted">
-    Comments are hosted by Disqus. Nothing is loaded until you choose to view
-    them.
-  </p>
-  <button type="button">Load comments</button>
-  <noscript>Enable JavaScript to load comments.</noscript>
+  {isPreview ? (
+    <p class="muted">
+      Comments are disabled on this preview. You can still comment on the
+      published website.
+    </p>
+  ) : (
+    <>
+      <p class="muted">
+        Comments are hosted by Disqus. Nothing is loaded until you choose to
+        view them.
+      </p>
+      <button type="button">Load comments</button>
+      <noscript>Enable JavaScript to load comments.</noscript>
+    </>
+  )}
 </section>
 <script>
   const box = document.querySelector<HTMLElement>("#disqus_thread");

@@ -1,0 +1,41 @@
+---
+const { route, post } = Astro.props;
+---
+
+<section
+  class="comments"
+  id="disqus_thread"
+  data-route={route}
+  data-post={post ? "yes" : "no"}
+>
+  <h2>Comments</h2>
+  <p class="muted">
+    Comments are hosted by Disqus. Nothing is loaded until you choose to view
+    them.
+  </p>
+  <button type="button">Load comments</button>
+  <noscript>Enable JavaScript to load comments.</noscript>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>("#disqus_thread");
+  box?.querySelector("button")?.addEventListener(
+    "click",
+    () => {
+      const route = box.dataset.route!;
+      (window as Window & { disqus_config?: Function }).disqus_config =
+        function (this: { page: { url: string; identifier?: string } }) {
+          this.page.url = "http://www.yizehu.com" + route;
+          if (box.dataset.post === "yes") this.page.identifier = route;
+        };
+      const script = document.createElement("script");
+      script.src = "https://www-yizehu-com.disqus.com/embed.js";
+      script.dataset.timestamp = String(Date.now());
+      script.onerror = () => {
+        box.innerText = "Comments could not be loaded. Please try again later.";
+      };
+      document.head.appendChild(script);
+      box.querySelector("button")!.setAttribute("disabled", "");
+    },
+    { once: true },
+  );
+</script>

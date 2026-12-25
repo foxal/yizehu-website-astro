@@ -1,0 +1,88 @@
+---
+import Site from "../layouts/Site.astro";
+import Comments from "../components/Comments.astro";
+import { entries, posts, dateLabel, slug } from "../lib/site";
+export function getStaticPaths() {
+  return entries.map((entry) => ({
+    params: { path: entry.frontmatter.route.slice(1) },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props;
+const m = entry.frontmatter;
+const { Content } = entry;
+const isPost = !!m.tags;
+const related = isPost
+  ? posts
+      .filter((p) => p !== entry)
+      .sort(
+        (a, b) =>
+          (b.frontmatter.tags || []).filter((t) => m.tags?.includes(t)).length -
+          (a.frontmatter.tags || []).filter((t) => m.tags?.includes(t)).length,
+      )
+      .slice(0, 3)
+  : [];
+---
+
+<Site
+  title={m.title + (m.edition ? " · " + m.edition.slice(0, 4) : "")}
+  description={m.description}
+  section={isPost ? "Blog article" : "Research"}
+>
+  <div class="reading">
+    <nav aria-label="Breadcrumb" class="crumb">
+      <a href="/">Home</a> /{" "}
+      <a href={isPost ? "/blog/" : "/#projects_list"}>
+        {isPost ? "Blog" : "Research"}
+      </a>
+    </nav>
+    <header class="page-head">
+      <p class="eyebrow">
+        {isPost
+          ? "From the notebook"
+          : m.edition
+            ? "Dissertation archive"
+            : "Project notes"}
+      </p>
+      <h1>{m.title}</h1>
+      {isPost && <time datetime={m.date}>{dateLabel(m.date)}</time>}
+      {m.edition && (
+        <p class="muted">
+          Version of {dateLabel(m.edition)} ·{" "}
+          <a href="/projects/system_project">Current project page</a>
+        </p>
+      )}
+    </header>
+    <article class="prose" data-entry>
+      <Content />
+    </article>
+    {m.updated && (
+      <p class="updated">
+        Last updated <time datetime={m.updated}>{dateLabel(m.updated)}</time>
+      </p>
+    )}
+    {isPost && (
+      <>
+        <div class="chips">
+          {m.categories?.map((c) => (
+            <a href={"/blog/categories#" + slug(c)}>{c}</a>
+          ))}
+          {m.tags?.map((t) => (
+            <a href={"/blog/tags#" + slug(t)}>#{t}</a>
+          ))}
+        </div>
+        <aside class="more">
+          <h2>More from the notebook</h2>
+          <ul>
+            {related.map(({ frontmatter: p }) => (
+              <li>
+                <a href={p.route}>{p.title}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </>
+    )}
+    {m.comments && <Comments route={m.route} post={isPost} />}
+  </div>
+</Site>

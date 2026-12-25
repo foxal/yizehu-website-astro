@@ -1,0 +1,133 @@
+---
+import "../styles/site.css";
+interface Props {
+  title?: string;
+  description?: string;
+  section?: string;
+  noindex?: boolean;
+}
+const {
+  title,
+  description = "Yize Hu’s academic website: history of science and technology, Japanese history, and digital humanities.",
+  section,
+  noindex = false,
+} = Astro.props;
+const name = title
+  ? title + " · Kitsuneippiki"
+  : "Kitsuneippiki · Yize Hu 胡藝澤";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(path, Astro.site);
+const links = [
+  ["Home", "/"],
+  ["Profile", "/#about_me"],
+  ["Research", "/#projects_list"],
+  ["Blog", "/blog/"],
+  ["Archive", "/blog/archive"],
+  ["Categories", "/blog/categories"],
+  ["Tags", "/blog/tags"],
+  ["About this site", "/about"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Yize Hu" />
+    <meta name="theme-color" content="#faf8f3" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta
+      property="og:type"
+      content={section === "Blog article" ? "article" : "website"}
+    />
+    <meta property="og:image" content={new URL("/homewood.webp", Astro.site)} />
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      href="/public/apple-touch-icon-precomposed.png"
+    />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Kitsuneippiki"
+      href="/atom.xml"
+    />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="mast">
+      <div class="frame mast-inner">
+        <a class="brand" href="/">
+          Kitsuneippiki <span lang="ja">狐一匹</span>
+        </a>
+        <nav class="quick" aria-label="Primary">
+          <a href="/#about_me">Profile</a>
+          <a href="/#projects_list">Research</a>
+          <a href="/blog/" aria-current={path === "/blog" ? "page" : undefined}>
+            Blog
+          </a>
+        </nav>
+        <details class="menu">
+          <summary>
+            Menu <i aria-hidden="true">☰</i>
+          </summary>
+          <nav aria-label="All pages">
+            <span class="eyebrow">Contents</span>
+            {links.map(([label, href]) => (
+              <a
+                href={href}
+                aria-current={
+                  (href.replace(/\/$/, "") || "/") === path ? "page" : undefined
+                }
+              >
+                {label}
+              </a>
+            ))}
+            <a href="/atom.xml">Atom feed ↗</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="frame foot">
+        <span>
+          Kitsuneippiki <span lang="ja">狐一匹</span> · Yize Hu
+        </span>
+        <nav aria-label="Footer">
+          <a href="/about">Site notes</a>
+          <a href="/atom.xml">Feed</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>(".menu");
+      document.addEventListener("click", (e) => {
+        if (
+          menu?.open &&
+          e.target instanceof Element &&
+          (!menu.contains(e.target) || e.target.closest("a"))
+        )
+          menu.open = false;
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menu?.open) {
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
